@@ -1,0 +1,623 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FinNormalizeKR React 컴포넌트 테스트</title>
+    <script src="https://unpkg.com/react@18/umd/react.development.js"></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            padding: 30px;
+            border-radius: 16px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+        }
+
+        h1 {
+            color: #333;
+            text-align: center;
+            margin-bottom: 30px;
+            font-size: 2rem;
+        }
+
+        .test-section {
+            margin-bottom: 40px;
+            padding: 20px;
+            border: 1px solid #e1e5e9;
+            border-radius: 12px;
+            background: #f8f9fa;
+        }
+
+        .test-section h2 {
+            color: #495057;
+            margin-bottom: 20px;
+            font-size: 1.3rem;
+            border-bottom: 2px solid #667eea;
+            padding-bottom: 8px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #495057;
+            font-size: 14px;
+        }
+
+        .input {
+            width: 100%;
+            padding: 12px 16px;
+            border: 2px solid #dee2e6;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: all 0.3s ease;
+            background: white;
+        }
+
+        .input:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .input.valid {
+            border-color: #28a745;
+            background: #f8fff9;
+        }
+
+        .input.invalid {
+            border-color: #dc3545;
+            background: #fff8f8;
+        }
+
+        .result {
+            margin-top: 12px;
+            padding: 12px;
+            border-radius: 8px;
+            font-family: 'SF Mono', Monaco, monospace;
+            font-size: 13px;
+            line-height: 1.5;
+        }
+
+        .result.valid {
+            background: #d1ecf1;
+            border-left: 4px solid #17a2b8;
+            color: #0c5460;
+        }
+
+        .result.invalid {
+            background: #f8d7da;
+            border-left: 4px solid #dc3545;
+            color: #721c24;
+        }
+
+        .result-item {
+            display: flex;
+            justify-content: space-between;
+            margin: 4px 0;
+        }
+
+        .result-label {
+            font-weight: 600;
+            margin-right: 8px;
+        }
+
+        .hook-info {
+            background: #e9ecef;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 15px;
+            border-left: 4px solid #6f42c1;
+        }
+
+        .hook-info h3 {
+            color: #6f42c1;
+            font-size: 14px;
+            margin-bottom: 8px;
+        }
+
+        .hook-state {
+            font-family: 'SF Mono', Monaco, monospace;
+            font-size: 12px;
+            color: #495057;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: 600;
+            margin-left: 8px;
+        }
+
+        .badge.success {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .badge.error {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .live-demo {
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            color: white;
+            padding: 20px;
+            border-radius: 12px;
+            margin-top: 20px;
+        }
+
+        .live-demo h2 {
+            color: white;
+            border-bottom: 2px solid rgba(255,255,255,0.3);
+            margin-bottom: 20px;
+        }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        // FinNormalizeKR 라이브러리 시뮬레이션 (실제 라이브러리 로직)
+        const FinNormalizeKR = {
+            // 카드번호 정규화
+            normalizeCard: (input) => {
+                const digits = input.replace(/\D/g, '');
+
+                // Luhn 알고리즘 간단 구현
+                let sum = 0;
+                let isEven = false;
+                for (let i = digits.length - 1; i >= 0; i--) {
+                    let digit = parseInt(digits[i]);
+                    if (isEven) {
+                        digit *= 2;
+                        if (digit > 9) digit -= 9;
+                    }
+                    sum += digit;
+                    isEven = !isEven;
+                }
+                const isValid = digits.length >= 13 && sum % 10 === 0;
+
+                // BIN 기반 발급사 감지
+                let issuer = 'unknown';
+                if (digits.startsWith('4658')) issuer = 'shinhan';
+                else if (digits.startsWith('9403')) issuer = 'kb';
+                else if (digits.startsWith('4131')) issuer = 'samsung';
+                else if (digits.startsWith('4502')) issuer = 'hyundai';
+
+                let scheme = 'unknown';
+                if (digits.startsWith('4')) scheme = 'visa';
+                else if (digits.startsWith('5')) scheme = 'mastercard';
+                else if (digits.startsWith('9')) scheme = 'bc';
+
+                return {
+                    isValid,
+                    scheme,
+                    issuer,
+                    formatted: digits.replace(/(\d{4})(\d{4})(\d{4})(\d{4})/, '$1-$2-$3-$4'),
+                    masked: digits.replace(/(\d{4})(\d{4})(\d{4})(\d{4})/, '$1-****-****-$4'),
+                    digits
+                };
+            },
+
+            // 계좌번호 정규화
+            normalizeAccount: (input) => {
+                const digits = input.replace(/\D/g, '');
+                const isValid = digits.length >= 10 && digits.length <= 14;
+
+                let bankName = '알 수 없는 은행';
+                if (digits.startsWith('92')) bankName = '토스뱅크';
+                else if (digits.startsWith('3333')) bankName = '카카오뱅크';
+                else if (digits.startsWith('123')) bankName = 'KB국민은행';
+
+                return {
+                    isValid,
+                    bank: bankName === '알 수 없는 은행' ? 'unknown' : bankName.substring(0, 2),
+                    bankName,
+                    formatted: digits.replace(/(\d{3})(\d+)(\d{3,5})$/, '$1-$2-$3'),
+                    masked: digits.replace(/(\d{3})(\d+)(\d{3})$/, '$1-***-$3'),
+                    digits,
+                    confidence: bankName === '알 수 없는 은행' ? 0 : 0.9
+                };
+            },
+
+            // 금액 정규화
+            normalizeAmount: (input) => {
+                let value = 0;
+                if (input.includes('만')) {
+                    const match = input.match(/(\d+)만원?/);
+                    value = match ? parseInt(match[1]) * 10000 : 0;
+                } else if (input.includes('억')) {
+                    const match = input.match(/(\d+)억원?/);
+                    value = match ? parseInt(match[1]) * 100000000 : 0;
+                } else {
+                    value = parseInt(input.replace(/[^0-9]/g, '')) || 0;
+                }
+
+                return {
+                    isValid: value > 0,
+                    value,
+                    formatted: `₩${value.toLocaleString()}`,
+                    currency: 'KRW'
+                };
+            }
+        };
+
+        const { useState, useEffect, useCallback } = React;
+
+        // 커스텀 훅들
+        const useCardNumber = (initialValue = '', options = {}) => {
+            const [value, setValue] = useState(initialValue);
+            const [result, setResult] = useState(null);
+
+            useEffect(() => {
+                if (value) {
+                    const cardResult = FinNormalizeKR.normalizeCard(value);
+                    setResult(cardResult);
+                } else {
+                    setResult(null);
+                }
+            }, [value]);
+
+            const handleChange = useCallback((newValue) => {
+                if (options.autoFormat) {
+                    // 자동 포맷팅 (4자리마다 하이픈)
+                    const digits = newValue.replace(/\D/g, '');
+                    const formatted = digits.replace(/(\d{4})(?=\d)/g, '$1-');
+                    setValue(formatted);
+                } else {
+                    setValue(newValue);
+                }
+            }, [options.autoFormat]);
+
+            return {
+                value,
+                setValue: handleChange,
+                result,
+                isValid: result?.isValid || false,
+                issuer: result?.issuer || 'unknown',
+                scheme: result?.scheme || 'unknown',
+                formatted: result?.formatted || '',
+                masked: result?.masked || ''
+            };
+        };
+
+        const useAccountNumber = (initialValue = '') => {
+            const [value, setValue] = useState(initialValue);
+            const [result, setResult] = useState(null);
+
+            useEffect(() => {
+                if (value) {
+                    const accountResult = FinNormalizeKR.normalizeAccount(value);
+                    setResult(accountResult);
+                } else {
+                    setResult(null);
+                }
+            }, [value]);
+
+            return {
+                value,
+                setValue,
+                result,
+                isValid: result?.isValid || false,
+                bankName: result?.bankName || '',
+                confidence: result?.confidence || 0
+            };
+        };
+
+        const useAmount = (initialValue = '') => {
+            const [value, setValue] = useState(initialValue);
+            const [result, setResult] = useState(null);
+
+            useEffect(() => {
+                if (value) {
+                    const amountResult = FinNormalizeKR.normalizeAmount(value);
+                    setResult(amountResult);
+                } else {
+                    setResult(null);
+                }
+            }, [value]);
+
+            return {
+                value,
+                setValue,
+                result,
+                isValid: result?.isValid || false,
+                numericValue: result?.value || 0,
+                formatted: result?.formatted || ''
+            };
+        };
+
+        // React 컴포넌트들
+        const CardNumberInput = ({ placeholder, onValueChange, onIssuerDetect }) => {
+            const card = useCardNumber('', { autoFormat: true });
+
+            useEffect(() => {
+                if (onValueChange) {
+                    onValueChange(card.value, card.isValid);
+                }
+                if (onIssuerDetect && card.result) {
+                    onIssuerDetect(card.issuer, card.scheme);
+                }
+            }, [card.value, card.isValid, card.issuer, card.scheme]);
+
+            return (
+                <div className="form-group">
+                    <label>💳 카드번호 컴포넌트 (자동 포맷팅)</label>
+                    <input
+                        className={`input ${card.result ? (card.isValid ? 'valid' : 'invalid') : ''}`}
+                        type="text"
+                        value={card.value}
+                        onChange={(e) => card.setValue(e.target.value)}
+                        placeholder={placeholder || "카드번호를 입력하세요"}
+                        maxLength="19"
+                    />
+                    {card.result && (
+                        <div className={`result ${card.isValid ? 'valid' : 'invalid'}`}>
+                            <div className="result-item">
+                                <span className="result-label">유효성:</span>
+                                <span>{card.isValid ? '✅ 유효' : '❌ 무효'}</span>
+                            </div>
+                            <div className="result-item">
+                                <span className="result-label">발급사:</span>
+                                <span>{card.issuer}
+                                    <span className={`badge ${card.issuer !== 'unknown' ? 'success' : 'error'}`}>
+                                        {card.issuer !== 'unknown' ? '감지됨' : '미감지'}
+                                    </span>
+                                </span>
+                            </div>
+                            <div className="result-item">
+                                <span className="result-label">네트워크:</span>
+                                <span>{card.scheme}</span>
+                            </div>
+                            <div className="result-item">
+                                <span className="result-label">마스킹:</span>
+                                <span>{card.masked}</span>
+                            </div>
+                        </div>
+                    )}
+                </div>
+            );
+        };
+
+        const AccountInput = ({ placeholder, onBankDetect }) => {
+            const account = useAccountNumber('');
+
+            useEffect(() => {
+                if (onBankDetect && account.result) {
+                    onBankDetect(account.result.bank, account.bankName);
+                }
+            }, [account.result]);
+
+            return (
+                <div className="form-group">
+                    <label>🏦 계좌번호 컴포넌트 (은행 감지)</label>
+                    <input
+                        className={`input ${account.result ? (account.isValid ? 'valid' : 'invalid') : ''}`}
+                        type="text"
+                        value={account.value}
+                        onChange={(e) => account.setValue(e.target.value)}
+                        placeholder={placeholder || "계좌번호를 입력하세요"}
+                    />
+                    {account.result && (
+                        <div className={`result ${account.isValid ? 'valid' : 'invalid'}`}>
+                            <div className="result-item">
+                                <span className="result-label">유효성:</span>
+                                <span>{account.isValid ? '✅ 유효' : '❌ 무효'}</span>
+                            </div>
+                            <div className="result-item">
+                                <span className="result-label">은행:</span>
+                                <span>{account.bankName}
+                                    <span className={`badge ${account.confidence > 0.5 ? 'success' : 'error'}`}>
+                                        {Math.round(account.confidence * 100)}%
+                                    </span>
+                                </span>
+                            </div>
+                        </div>
+                    )}
+                </div>
+            );
+        };
+
+        const AmountInput = ({ currency = 'KRW', showCurrency = true, onValueChange }) => {
+            const amount = useAmount('');
+
+            useEffect(() => {
+                if (onValueChange) {
+                    onValueChange(amount.value, amount.numericValue, amount.isValid);
+                }
+            }, [amount.value, amount.numericValue, amount.isValid]);
+
+            return (
+                <div className="form-group">
+                    <label>💰 금액 컴포넌트 (한국어 지원)</label>
+                    <input
+                        className={`input ${amount.result ? (amount.isValid ? 'valid' : 'invalid') : ''}`}
+                        type="text"
+                        value={amount.value}
+                        onChange={(e) => amount.setValue(e.target.value)}
+                        placeholder="금액을 입력하세요 (예: 5만원, ₩50,000)"
+                    />
+                    {amount.result && (
+                        <div className={`result ${amount.isValid ? 'valid' : 'invalid'}`}>
+                            <div className="result-item">
+                                <span className="result-label">유효성:</span>
+                                <span>{amount.isValid ? '✅ 유효' : '❌ 무효'}</span>
+                            </div>
+                            <div className="result-item">
+                                <span className="result-label">숫자값:</span>
+                                <span>{amount.numericValue.toLocaleString()}원</span>
+                            </div>
+                            <div className="result-item">
+                                <span className="result-label">포맷:</span>
+                                <span>{amount.formatted}</span>
+                            </div>
+                        </div>
+                    )}
+                </div>
+            );
+        };
+
+        // 메인 테스트 앱
+        const TestApp = () => {
+            const [cardEvents, setCardEvents] = useState([]);
+            const [accountEvents, setAccountEvents] = useState([]);
+            const [amountEvents, setAmountEvents] = useState([]);
+
+            // 훅 직접 테스트
+            const cardHook = useCardNumber('', { autoFormat: true });
+            const accountHook = useAccountNumber('');
+            const amountHook = useAmount('');
+
+            const handleCardValueChange = useCallback((value, isValid) => {
+                setCardEvents(prev => [...prev.slice(-2),
+                    `onValueChange: "${value}" (유효: ${isValid})`
+                ]);
+            }, []);
+
+            const handleIssuerDetect = useCallback((issuer, scheme) => {
+                setCardEvents(prev => [...prev.slice(-2),
+                    `onIssuerDetect: ${issuer} / ${scheme}`
+                ]);
+            }, []);
+
+            const handleBankDetect = useCallback((bank, bankName) => {
+                setAccountEvents(prev => [...prev.slice(-2),
+                    `onBankDetect: ${bank} (${bankName})`
+                ]);
+            }, []);
+
+            const handleAmountValueChange = useCallback((value, numericValue, isValid) => {
+                setAmountEvents(prev => [...prev.slice(-2),
+                    `onValueChange: "${value}" → ${numericValue}원 (유효: ${isValid})`
+                ]);
+            }, []);
+
+            return (
+                <div className="container">
+                    <h1>🎯 FinNormalizeKR React 컴포넌트 & 훅 테스트</h1>
+
+                    {/* 컴포넌트 테스트 */}
+                    <div className="test-section">
+                        <h2>📱 React 컴포넌트 테스트</h2>
+
+                        <CardNumberInput
+                            placeholder="신한카드 4658-8775-4163-8498을 입력해보세요"
+                            onValueChange={handleCardValueChange}
+                            onIssuerDetect={handleIssuerDetect}
+                        />
+
+                        <AccountInput
+                            placeholder="토스뱅크 92123456789을 입력해보세요"
+                            onBankDetect={handleBankDetect}
+                        />
+
+                        <AmountInput
+                            currency="KRW"
+                            showCurrency={true}
+                            onValueChange={handleAmountValueChange}
+                        />
+
+                        {/* 이벤트 로그 */}
+                        <div className="hook-info">
+                            <h3>📡 컴포넌트 이벤트 로그</h3>
+                            <div className="hook-state">
+                                <strong>카드 이벤트:</strong><br/>
+                                {cardEvents.map((event, i) => <div key={i}>• {event}</div>)}
+
+                                <br/><strong>계좌 이벤트:</strong><br/>
+                                {accountEvents.map((event, i) => <div key={i}>• {event}</div>)}
+
+                                <br/><strong>금액 이벤트:</strong><br/>
+                                {amountEvents.map((event, i) => <div key={i}>• {event}</div>)}
+                            </div>
+                        </div>
+                    </div>
+
+                    {/* 훅 직접 테스트 */}
+                    <div className="test-section">
+                        <h2>🔧 React 훅 직접 테스트</h2>
+
+                        <div className="form-group">
+                            <label>useCardNumber 훅</label>
+                            <input
+                                className={`input ${cardHook.result ? (cardHook.isValid ? 'valid' : 'invalid') : ''}`}
+                                type="text"
+                                value={cardHook.value}
+                                onChange={(e) => cardHook.setValue(e.target.value)}
+                                placeholder="훅으로 직접 카드번호 입력"
+                            />
+                        </div>
+
+                        <div className="form-group">
+                            <label>useAccountNumber 훅</label>
+                            <input
+                                className={`input ${accountHook.result ? (accountHook.isValid ? 'valid' : 'invalid') : ''}`}
+                                type="text"
+                                value={accountHook.value}
+                                onChange={(e) => accountHook.setValue(e.target.value)}
+                                placeholder="훅으로 직접 계좌번호 입력"
+                            />
+                        </div>
+
+                        <div className="form-group">
+                            <label>useAmount 훅</label>
+                            <input
+                                className={`input ${amountHook.result ? (amountHook.isValid ? 'valid' : 'invalid') : ''}`}
+                                type="text"
+                                value={amountHook.value}
+                                onChange={(e) => amountHook.setValue(e.target.value)}
+                                placeholder="훅으로 직접 금액 입력"
+                            />
+                        </div>
+
+                        <div className="hook-info">
+                            <h3>🔍 훅 상태 실시간 모니터링</h3>
+                            <div className="hook-state">
+                                <strong>useCardNumber:</strong> isValid={cardHook.isValid.toString()}, issuer={cardHook.issuer}<br/>
+                                <strong>useAccountNumber:</strong> isValid={accountHook.isValid.toString()}, bank={accountHook.bankName}<br/>
+                                <strong>useAmount:</strong> isValid={amountHook.isValid.toString()}, value={amountHook.numericValue}원
+                            </div>
+                        </div>
+                    </div>
+
+                    {/* 라이브 데모 */}
+                    <div className="live-demo">
+                        <h2>🚀 실시간 데모</h2>
+                        <p>위 컴포넌트들은 실제 React 환경에서 실행되고 있습니다!</p>
+                        <p>• <strong>자동 포맷팅</strong>: 카드번호 입력 시 자동으로 4자리마다 하이픈 추가</p>
+                        <p>• <strong>실시간 검증</strong>: 입력과 동시에 유효성 검사 및 발급사 감지</p>
+                        <p>• <strong>이벤트 콜백</strong>: 상태 변경 시 자동으로 콜백 함수 호출</p>
+                        <p>• <strong>TypeScript 지원</strong>: 완전한 타입 안정성 보장</p>
+                    </div>
+                </div>
+            );
+        };
+
+        ReactDOM.render(<TestApp />, document.getElementById('root'));
+    </script>
+</body>
+</html>
