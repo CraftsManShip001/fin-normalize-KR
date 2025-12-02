@@ -66,7 +66,7 @@ function formatCard(cardNumber: string): string {
 4. **React 완전 지원**: 즉시 사용 가능한 훅과 컴포넌트
 5. **제로 의존성**: 외부 라이브러리 없이 가벼운 구현
 
-### 💡 혁신적 기능
+### 기능
 
 #### 1. 스마트 은행 감지 시스템
 
@@ -148,7 +148,7 @@ const results = detectFinancialData(text);
 // ]
 ```
 
-## 📚 완벽한 React 지원
+## React 지원
 
 ### 즉시 사용 가능한 컴포넌트
 
@@ -178,7 +178,7 @@ function PaymentForm() {
 }
 ```
 
-### 고성능 React 훅
+### React 훅
 
 ```tsx
 import { useBankDetection, useCardNumber } from 'fin-normalize-kr';
@@ -217,12 +217,6 @@ function SmartPaymentInput() {
 ```bash
 # npm
 npm install fin-normalize-kr
-
-# yarn
-yarn add fin-normalize-kr
-
-# pnpm
-pnpm add fin-normalize-kr
 ```
 
 ### 기본 사용법
@@ -445,11 +439,7 @@ MIT License - 자세한 내용은 [LICENSE](LICENSE) 파일을 참조하세요.
 
 - **GitHub**: https://github.com/CraftsManShip001/fin-normalize-KR
 - **npm**: https://www.npmjs.com/package/fin-normalize-kr
-- **이슈 트래커**: https://github.com/CraftsManShip001/fin-normalize-KR/issues
-- **문서**: https://github.com/CraftsManShip001/fin-normalize-KR/wiki
 
 ---
-
-**Made with ❤️ for Korean FinTech**
 
 > 한국 핀테크 생태계의 발전을 위해 만들어진 라이브러리입니다. 여러분의 의견과 기여를 기다립니다!
